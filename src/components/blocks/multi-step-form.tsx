@@ -1,83 +1,98 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-"use client"
+"use client";
 
-import React, { useContext, createContext, useCallback, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { CheckCircle2, ChevronLeft, ChevronRight, LoaderCircle, Circle } from 'lucide-react'
-import { cn } from "@/lib/utils"
-import { useForm, UseFormReturn, DefaultValues } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
+import React, { useContext, createContext, useCallback, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
+  Circle,
+  TriangleAlert,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useForm, UseFormReturn, DefaultValues } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 
-type FormData = Record<string, unknown>
+type FormData = Record<string, unknown>;
 
 interface MultiStepFormContextType<T extends FormData = FormData> {
-  currentStep: number
-  totalSteps: number
-  formData: T
-  updateFormData: (stepData: Partial<T>) => void
-  goToNextStep: () => Promise<void>
-  goToPrevStep: () => void
-  goToStep: (step: number) => void
-  resetForm: () => void
-  isFirstStep: boolean
-  isLastStep: boolean
-  isComplete: boolean
-  isLoading: boolean
-  form: UseFormReturn<T>
-  getProgressPercentage: () => number
-  stepErrors: Record<number, string>
+  currentStep: number;
+  totalSteps: number;
+  formData: T;
+  updateFormData: (stepData: Partial<T>) => void;
+  goToNextStep: () => Promise<void>;
+  goToPrevStep: () => void;
+  goToStep: (step: number) => void;
+  resetForm: () => void;
+  isFirstStep: boolean;
+  isLastStep: boolean;
+  isComplete: boolean;
+  isLoading: boolean;
+  form: UseFormReturn<T>;
+  getProgressPercentage: () => number;
+  stepErrors: Record<number, string>;
 }
 
-const MultiStepFormContext = createContext<MultiStepFormContextType<any> | undefined>(undefined)
+const MultiStepFormContext = createContext<
+  MultiStepFormContextType<any> | undefined
+>(undefined);
 
 export function useMultiStepForm<T extends FormData = FormData>() {
-  const context = useContext(MultiStepFormContext) as MultiStepFormContextType<T>
+  const context = useContext(
+    MultiStepFormContext
+  ) as MultiStepFormContextType<T>;
   if (!context) {
-    throw new Error("useMultiStepForm must be used within a MultiStepFormWrapper")
+    throw new Error(
+      "useMultiStepForm must be used within a MultiStepFormWrapper"
+    );
   }
-  return context
+  return context;
 }
 
 export interface StepProps<T extends FormData = FormData> {
-  children: React.ReactNode
-  title?: string
-  description?: string
-  validate?: (data: T) => Promise<boolean> | boolean
-  schema?: z.ZodObject<any>
-  canSkip?: boolean
-  isOptional?: boolean
-  validationMessage?: string
-  onEnter?: (data: T) => void
-  onExit?: (data: T) => void
+  children: React.ReactNode;
+  title?: string;
+  description?: string;
+  validate?: (data: T) => Promise<boolean> | boolean;
+  schema?: z.ZodObject<any>;
+  canSkip?: boolean;
+  isOptional?: boolean;
+  validationMessage?: string;
+  onEnter?: (data: T) => void;
+  onExit?: (data: T) => void;
 }
 
 export interface MultiStepFormWrapperProps<T extends FormData = FormData> {
-  children: React.ReactNode
-  className?: string
-  onComplete?: (data: T) => void
-  initialData?: Partial<T>
-  showStepIndicator?: boolean
-  showStepTitle?: boolean
-  allowSkipSteps?: boolean
-  navigationPosition?: 'bottom' | 'top'
-  nextButtonText?: string
-  prevButtonText?: string
-  completeButtonText?: string
-  onStepChange?: (prevStep: number, nextStep: number) => void
-  schema?: z.ZodType<T>
-  persistKey?: string
-  onStepValidationError?: (step: number, errors: any) => void
-  showProgressBar?: boolean
-  allowStepReset?: boolean
-  autoSave?: boolean
-  autoSaveDelay?: number
-  transitionDuration?: number
-  animateStepChange?: boolean
+  children: React.ReactNode;
+  className?: string;
+  onComplete?: (data: T) => void;
+  initialData?: Partial<T>;
+  showStepIndicator?: boolean;
+  showStepTitle?: boolean;
+  allowSkipSteps?: boolean;
+  navigationPosition?: "bottom" | "top";
+  nextButtonText?: string;
+  prevButtonText?: string;
+  completeButtonText?: string;
+  onStepChange?: (prevStep: number, nextStep: number) => void;
+  schema?: z.ZodType<T>;
+  persistKey?: string;
+  onStepValidationError?: (step: number, errors: any) => void;
+  showProgressBar?: boolean;
+  allowStepReset?: boolean;
+  autoSave?: boolean;
+  autoSaveDelay?: number;
+  transitionDuration?: number;
+  animateStepChange?: boolean;
 }
 
-export function Step<T extends FormData = FormData>({ children }: StepProps<T>): React.ReactNode {
-  return <>{children}</>
+export function Step<T extends FormData = FormData>({
+  children,
+}: StepProps<T>): React.ReactNode {
+  return <>{children}</>;
 }
 
 export function MultiStepFormWrapper<T extends FormData = FormData>({
@@ -88,7 +103,7 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
   showStepIndicator = true,
   showStepTitle = true,
   allowSkipSteps = false,
-  navigationPosition = 'bottom',
+  navigationPosition = "bottom",
   nextButtonText = "Next",
   prevButtonText = "Back",
   completeButtonText = "Complete",
@@ -103,105 +118,116 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
   transitionDuration = 300,
   animateStepChange = true,
 }: MultiStepFormWrapperProps<T>): React.ReactNode {
-
   const steps = React.Children.toArray(children).filter(
     (child) => React.isValidElement(child) && child.type === Step
-  ) as React.ReactElement<StepProps<T>>[]
+  ) as React.ReactElement<StepProps<T>>[];
 
-  const prepareDefaultValues = useCallback((initialData: Partial<T>, schema?: z.ZodType<T>): DefaultValues<T> => {
-    const defaultValues = { ...initialData } as Record<string, any>;
+  const prepareDefaultValues = useCallback(
+    (initialData: Partial<T>, schema?: z.ZodType<T>): DefaultValues<T> => {
+      const defaultValues = { ...initialData } as Record<string, any>;
 
-    if (schema && 'shape' in schema) {
-      const shapes = (schema as any).shape;
-      Object.keys(shapes).forEach(key => {
-        if (defaultValues[key] === undefined) {
-          defaultValues[key] = '';
-        }
-      });
-    }
+      if (schema && "shape" in schema) {
+        const shapes = (schema as any).shape;
+        Object.keys(shapes).forEach((key) => {
+          if (defaultValues[key] === undefined) {
+            defaultValues[key] = "";
+          }
+        });
+      }
 
-    return defaultValues as DefaultValues<T>;
-  }, [])
+      return defaultValues as DefaultValues<T>;
+    },
+    []
+  );
 
-  const [currentStep, setCurrentStep] = useState<number>(0)
-  const [formData, setFormData] = useState<T>(initialData as T)
-  const [isValidating, setIsValidating] = useState<boolean>(false)
-  const [isComplete, setIsComplete] = useState<boolean>(false)
-  const [isLoading, setIsLoading] = useState<boolean>(false)
-  const [stepErrors, setStepErrors] = useState<Record<number, string>>({})
+  const [currentStep, setCurrentStep] = useState<number>(0);
+  const [formData, setFormData] = useState<T>(initialData as T);
+  const [isValidating, setIsValidating] = useState<boolean>(false);
+  const [isComplete, setIsComplete] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [stepErrors, setStepErrors] = useState<Record<number, string>>({});
 
   const form = useForm<T>({
     defaultValues: prepareDefaultValues(initialData, schema),
     // @ts-expect-error-ignore
     resolver: schema ? zodResolver(schema) : undefined,
-    mode: "onChange"
-  })
+    mode: "onChange",
+  });
 
-  const isFirstStep = currentStep === 0
-  const isLastStep = currentStep === steps.length - 1
-  const CurrentStepComponent = steps[currentStep]
-  const { title, description, schema: stepSchema, onEnter, onExit } = CurrentStepComponent?.props || {}
+  const isFirstStep = currentStep === 0;
+  const isLastStep = currentStep === steps.length - 1;
+  const CurrentStepComponent = steps[currentStep];
+  const {
+    title,
+    description,
+    schema: stepSchema,
+    onEnter,
+    onExit,
+  } = CurrentStepComponent?.props || {};
 
   React.useEffect(() => {
-    if (!autoSave || !persistKey) return
+    if (!autoSave || !persistKey) return;
 
     const handler = setTimeout(() => {
       try {
-        localStorage.setItem(persistKey, JSON.stringify(formData))
+        localStorage.setItem(persistKey, JSON.stringify(formData));
       } catch (error) {
-        console.warn('Failed to save form data to localStorage:', error)
+        console.warn("Failed to save form data to localStorage:", error);
       }
-    }, autoSaveDelay)
+    }, autoSaveDelay);
 
-    return () => clearTimeout(handler)
-  }, [formData, autoSave, persistKey, autoSaveDelay])
+    return () => clearTimeout(handler);
+  }, [formData, autoSave, persistKey, autoSaveDelay]);
 
   React.useEffect(() => {
-    if (!persistKey) return
+    if (!persistKey) return;
 
     try {
-      const savedData = localStorage.getItem(persistKey)
+      const savedData = localStorage.getItem(persistKey);
       if (savedData) {
-        const parsedData = JSON.parse(savedData)
-        setFormData(prevData => ({ ...prevData, ...parsedData }))
+        const parsedData = JSON.parse(savedData);
+        setFormData((prevData) => ({ ...prevData, ...parsedData }));
 
         Object.entries(parsedData).forEach(([key, value]) => {
-          form.setValue(key as any, value as any)
-        })
+          form.setValue(key as any, value as any);
+        });
       }
     } catch (error) {
-      console.warn('Failed to load form data from localStorage:', error)
+      console.warn("Failed to load form data from localStorage:", error);
     }
-  }, [persistKey, form])
+  }, [persistKey, form]);
 
   React.useEffect(() => {
     if (onEnter) {
-      onEnter(formData)
+      onEnter(formData);
     }
 
     return () => {
       if (onExit) {
-        onExit(formData)
+        onExit(formData);
       }
-    }
-  }, [currentStep, formData, onEnter, onExit])
+    };
+  }, [currentStep, formData, onEnter, onExit]);
 
   React.useEffect(() => {
     if (stepSchema) {
       form.clearErrors();
     }
-  }, [currentStep, form, stepSchema])
+  }, [currentStep, form, stepSchema]);
 
-  const updateFormData = useCallback((stepData: Partial<T>): void => {
-    setFormData((prev) => {
-      const newData = { ...prev, ...stepData };
-      return newData;
-    });
+  const updateFormData = useCallback(
+    (stepData: Partial<T>): void => {
+      setFormData((prev) => {
+        const newData = { ...prev, ...stepData };
+        return newData;
+      });
 
-    Object.entries(stepData).forEach(([key, value]) => {
-      form.setValue(key as any, value as any);
-    });
-  }, [form])
+      Object.entries(stepData).forEach(([key, value]) => {
+        form.setValue(key as any, value as any);
+      });
+    },
+    [form]
+  );
 
   const resetForm = useCallback((): void => {
     setCurrentStep(0);
@@ -214,7 +240,7 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
       try {
         localStorage.removeItem(persistKey);
       } catch (error) {
-        console.warn('Failed to clear persisted form data:', error);
+        console.warn("Failed to clear persisted form data:", error);
       }
     }
   }, [initialData, schema, form, persistKey, prepareDefaultValues]);
@@ -224,104 +250,136 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
   }, [currentStep, steps.length]);
 
   const goToNextStep = useCallback(async (): Promise<void> => {
-    const validate = CurrentStepComponent?.props.validate
-    const stepSchema = CurrentStepComponent?.props.schema
-    const canSkip = CurrentStepComponent?.props.canSkip || false
+    const validate = CurrentStepComponent?.props.validate;
+    const stepSchema = CurrentStepComponent?.props.schema;
+    const canSkip = CurrentStepComponent?.props.canSkip || false;
 
-    setStepErrors(prev => {
-      const newErrors = { ...prev }
-      delete newErrors[currentStep]
-      return newErrors
-    })
+    setStepErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[currentStep];
+      return newErrors;
+    });
 
     // Always sync form data before validation
-    const currentFormValues = form.getValues()
-    updateFormData(currentFormValues)
+    const currentFormValues = form.getValues();
+    updateFormData(currentFormValues);
 
     if (stepSchema && !canSkip) {
-      setIsValidating(true)
+      setIsValidating(true);
       try {
-        const stepFields = Object.keys(stepSchema.shape)
-        const result = await form.trigger(stepFields as any)
+        const stepFields = Object.keys(stepSchema.shape);
+        const result = await form.trigger(stepFields as any);
         if (!result) {
-          const formErrors = form.formState.errors
-          const errorMessage = CurrentStepComponent?.props.validationMessage || 'Please fix the validation errors'
-          setStepErrors(prev => ({ ...prev, [currentStep]: errorMessage }))
-          onStepValidationError?.(currentStep, formErrors)
-          return
+          const formErrors = form.formState.errors;
+          const errorMessage =
+            CurrentStepComponent?.props.validationMessage ||
+            "Please fix the validation errors";
+          setStepErrors((prev) => ({ ...prev, [currentStep]: errorMessage }));
+          onStepValidationError?.(currentStep, formErrors);
+          return;
         }
       } catch (error) {
-        console.error("Step schema validation error:", error)
-        setStepErrors(prev => ({ ...prev, [currentStep]: 'Validation failed' }))
-        return
+        console.error("Step schema validation error:", error);
+        setStepErrors((prev) => ({
+          ...prev,
+          [currentStep]: "Validation failed",
+        }));
+        return;
       } finally {
-        setIsValidating(false)
+        setIsValidating(false);
       }
     } else if (validate && !canSkip) {
-      setIsValidating(true)
+      setIsValidating(true);
       try {
-        const isValid = await validate({ ...formData, ...currentFormValues })
+        const isValid = await validate({ ...formData, ...currentFormValues });
         if (!isValid) {
-          const errorMessage = CurrentStepComponent?.props.validationMessage || 'Validation failed'
-          setStepErrors(prev => ({ ...prev, [currentStep]: errorMessage }))
-          return
+          const errorMessage =
+            CurrentStepComponent?.props.validationMessage ||
+            "Validation failed";
+          setStepErrors((prev) => ({ ...prev, [currentStep]: errorMessage }));
+          return;
         }
       } catch (error) {
-        console.error("Validation error:", error)
-        setStepErrors(prev => ({ ...prev, [currentStep]: 'Validation failed' }))
-        return
+        console.error("Validation error:", error);
+        setStepErrors((prev) => ({
+          ...prev,
+          [currentStep]: "Validation failed",
+        }));
+        return;
       } finally {
-        setIsValidating(false)
+        setIsValidating(false);
       }
     }
 
     if (isLastStep) {
       if (schema) {
-        const isValid = await form.trigger()
-        if (!isValid) return
+        const isValid = await form.trigger();
+        if (!isValid) return;
       }
 
-      setIsComplete(true)
-      setIsLoading(true)
+      setIsComplete(true);
+      setIsLoading(true);
       try {
-        const finalData = { ...formData, ...currentFormValues }
-        await onComplete?.(finalData as T)
+        const finalData = { ...formData, ...currentFormValues };
+        await onComplete?.(finalData as T);
       } catch (error) {
-        console.error("Error in onComplete callback:", error)
-        setStepErrors(prev => ({ ...prev, [currentStep]: 'Failed to complete form submission' }))
-        setIsComplete(false)
-        return
+        console.error("Error in onComplete callback:", error);
+        setStepErrors((prev) => ({
+          ...prev,
+          [currentStep]: "Failed to complete form submission",
+        }));
+        setIsComplete(false);
+        return;
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-      return
+      return;
     }
 
-    const prevStep = currentStep
-    const nextStep = currentStep + 1
-    setCurrentStep(nextStep)
-    onStepChange?.(prevStep, nextStep)
-  }, [currentStep, formData, isLastStep, CurrentStepComponent?.props, form, onComplete, onStepChange, schema, updateFormData, onStepValidationError])
+    const prevStep = currentStep;
+    const nextStep = currentStep + 1;
+    setCurrentStep(nextStep);
+    onStepChange?.(prevStep, nextStep);
+  }, [
+    currentStep,
+    formData,
+    isLastStep,
+    CurrentStepComponent?.props,
+    form,
+    onComplete,
+    onStepChange,
+    schema,
+    updateFormData,
+    onStepValidationError,
+  ]);
 
   const goToPrevStep = useCallback((): void => {
-    if (isFirstStep) return
+    if (isFirstStep) return;
 
-    const prevStep = currentStep
-    const nextStep = currentStep - 1
-    setCurrentStep(nextStep)
-    onStepChange?.(prevStep, nextStep)
-  }, [currentStep, isFirstStep, onStepChange])
+    const prevStep = currentStep;
+    const nextStep = currentStep - 1;
+    setCurrentStep(nextStep);
+    onStepChange?.(prevStep, nextStep);
+  }, [currentStep, isFirstStep, onStepChange]);
 
-  const goToStep = useCallback((step: number): void => {
-    if (step < 0 || step >= steps.length || (!allowSkipSteps && step > currentStep)) return
+  const goToStep = useCallback(
+    (step: number): void => {
+      if (
+        step < 0 ||
+        step >= steps.length ||
+        (!allowSkipSteps && step > currentStep)
+      )
+        return;
 
-    const prevStep = currentStep
-    setCurrentStep(step)
-    onStepChange?.(prevStep, step)
-  }, [allowSkipSteps, currentStep, steps.length, onStepChange])
+      const prevStep = currentStep;
+      setCurrentStep(step);
+      onStepChange?.(prevStep, step);
+    },
+    [allowSkipSteps, currentStep, steps.length, onStepChange]
+  );
 
   const renderNavigation = (): React.ReactNode => (
-    <div className="flex justify-between items-center mt-6">
+    <div className="flex justify-between items-center my-12">
       <Button
         variant="ghost"
         onClick={goToPrevStep}
@@ -349,23 +407,25 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
         )}
       </Button>
     </div>
-  )
+  );
 
   const renderStepIndicators = (): React.ReactNode => (
-    <div className="flex justify-center items-center mb-6">
+    <div className="flex justify-center items-center mb-12">
       {steps.map((_, index) => (
         <React.Fragment key={index}>
           {index > 0 && (
             <div
               className={cn(
-                "h-[2px] w-8 mx-1 transition-colors",
-                index <= currentStep ? "bg-primary" : "bg-gray-300 dark:bg-gray-700"
+                "h-[2px] w-8 md:w-12 xl:w-16 mx-1 transition-colors",
+                index <= currentStep
+                  ? "bg-primary"
+                  : "bg-gray-300 dark:bg-gray-700"
               )}
             />
           )}
           <div
             className={cn(
-              "flex items-center justify-center transition-all",
+              "flex items-center justify-center transition-all duration-500",
               allowSkipSteps && "cursor-pointer hover:scale-110"
             )}
             onClick={() => allowSkipSteps && goToStep(index)}
@@ -374,9 +434,12 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
             aria-label={allowSkipSteps ? `Go to step ${index + 1}` : undefined}
           >
             {index < currentStep ? (
-              <CheckCircle2 size={24} className="text-primary fill-primary/10" />
+              <CheckCircle2
+                size={24}
+                className="text-primary fill-primary/10"
+              />
             ) : index === currentStep ? (
-              <div className="rounded-full border-2 border-primary p-1 w-6 h-6 flex items-center justify-center">
+              <div className="rounded-full border-2 border-primary p-3 w-6 h-6 flex items-center justify-center">
                 <span className="text-xs font-medium">{index + 1}</span>
               </div>
             ) : (
@@ -386,42 +449,45 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
         </React.Fragment>
       ))}
     </div>
-  )
+  );
 
-  const contextValue = React.useMemo(() => ({
-    currentStep,
-    totalSteps: steps.length,
-    formData,
-    updateFormData,
-    goToNextStep,
-    goToPrevStep,
-    goToStep,
-    resetForm,
-    isFirstStep,
-    isLastStep,
-    isComplete,
-    isLoading: isValidating || isLoading,
-    form,
-    getProgressPercentage,
-    stepErrors,
-  }), [
-    currentStep,
-    steps.length,
-    formData,
-    updateFormData,
-    goToNextStep,
-    goToPrevStep,
-    goToStep,
-    resetForm,
-    isFirstStep,
-    isLastStep,
-    isComplete,
-    isValidating,
-    isLoading,
-    form,
-    getProgressPercentage,
-    stepErrors,
-  ])
+  const contextValue = React.useMemo(
+    () => ({
+      currentStep,
+      totalSteps: steps.length,
+      formData,
+      updateFormData,
+      goToNextStep,
+      goToPrevStep,
+      goToStep,
+      resetForm,
+      isFirstStep,
+      isLastStep,
+      isComplete,
+      isLoading: isValidating || isLoading,
+      form,
+      getProgressPercentage,
+      stepErrors,
+    }),
+    [
+      currentStep,
+      steps.length,
+      formData,
+      updateFormData,
+      goToNextStep,
+      goToPrevStep,
+      goToStep,
+      resetForm,
+      isFirstStep,
+      isLastStep,
+      isComplete,
+      isValidating,
+      isLoading,
+      form,
+      getProgressPercentage,
+      stepErrors,
+    ]
+  );
 
   return (
     <div className={cn("max-w-2xl mx-auto", className)}>
@@ -444,17 +510,32 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
         )}
 
         {stepErrors[currentStep] && (
-          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
-            <p className="text-red-700 dark:text-red-400 text-sm">{stepErrors[currentStep]}</p>
+          <div className="rounded-md border border-amber-500/50 px-4 py-3 text-amber-600 mb-4">
+            <p className="text-sm">
+              <TriangleAlert
+                className="me-3 -mt-0.5 inline-flex opacity-60"
+                size={16}
+                aria-hidden="true"
+              />
+              {stepErrors[currentStep]}
+            </p>
           </div>
         )}
 
         {showStepTitle && (title || description) && (
-          <div className="mb-6">
-            <div className="flex justify-between items-start">
-              <div>
-                {title && <h2 className="text-2xl font-bold dark:text-white">{title}</h2>}
-                {description && <p className="text-gray-500 dark:text-gray-400 mt-1">{description}</p>}
+          <div className="mb-6 w-full text-center">
+            <div className="flex justify-between items-center w-full">
+              <div className=" w-full">
+                {title && (
+                  <h2 className="text-2xl font-bold dark:text-white">
+                    {title}
+                  </h2>
+                )}
+                {description && (
+                  <p className="text-gray-500 mt-1 text-sm">
+                    {description}
+                  </p>
+                )}
               </div>
               {allowStepReset && (
                 <Button
@@ -470,22 +551,24 @@ export function MultiStepFormWrapper<T extends FormData = FormData>({
           </div>
         )}
 
-        {navigationPosition === 'top' && renderNavigation()}
+        {navigationPosition === "top" && renderNavigation()}
 
         <div
           className={cn(
             "mt-4 mb-4",
-            animateStepChange && "transition-all duration-300 ease-in-out"
+            animateStepChange && "transition-all duration-700 ease-in-out"
           )}
           style={{
-            transitionDuration: animateStepChange ? `${transitionDuration}ms` : undefined
+            transitionDuration: animateStepChange
+              ? `${transitionDuration}ms`
+              : undefined,
           }}
         >
           {CurrentStepComponent}
         </div>
 
-        {navigationPosition === 'bottom' && renderNavigation()}
+        {navigationPosition === "bottom" && renderNavigation()}
       </MultiStepFormContext.Provider>
     </div>
-  )
+  );
 }
